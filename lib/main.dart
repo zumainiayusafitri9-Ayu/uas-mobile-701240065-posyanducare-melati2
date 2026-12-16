@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -16,15 +15,9 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AnakProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => PemeriksaanProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => KegiatanProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => AnakProvider()),
+        ChangeNotifierProvider(create: (_) => PemeriksaanProvider()),
+        ChangeNotifierProvider(create: (_) => KegiatanProvider()),
         ChangeNotifierProvider(
           create: (_) => AuthProvider()..cekStatusLogin(),
         ),
@@ -78,7 +71,6 @@ class _DashboardPageState extends State<DashboardPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-
       context.read<AnakProvider>().ambilSemuaAnak();
     });
   }
@@ -91,7 +83,6 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     ).then((_) {
       if (!mounted) return;
-
       context.read<AnakProvider>().ambilSemuaAnak();
     });
   }
@@ -187,7 +178,6 @@ class _DashboardPageState extends State<DashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner sambutan
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
@@ -246,9 +236,7 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
           ),
-
           const SizedBox(height: 24),
-
           Text(
             'Menu Utama',
             style: TextStyle(
@@ -257,9 +245,7 @@ class _DashboardPageState extends State<DashboardPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 12),
-
           menuUtama(
             icon: Icons.favorite_rounded,
             judul: 'Layanan Posyandu',
@@ -267,9 +253,7 @@ class _DashboardPageState extends State<DashboardPage> {
             warna: const Color(0xFFD979A2),
             aksi: bukaDataAnak,
           ),
-
           const SizedBox(height: 12),
-
           menuUtama(
             icon: Icons.calendar_month_rounded,
             judul: 'Kegiatan Posyandu',
@@ -281,9 +265,7 @@ class _DashboardPageState extends State<DashboardPage> {
               });
             },
           ),
-
           const SizedBox(height: 12),
-
           menuUtama(
             icon: Icons.menu_book_rounded,
             judul: 'Artikel Ibu dan Anak',
@@ -295,10 +277,7 @@ class _DashboardPageState extends State<DashboardPage> {
               });
             },
           ),
-
           const SizedBox(height: 24),
-
-          // Grafik jumlah bayi dan balita
           Text(
             'Statistik Posyandu',
             style: TextStyle(
@@ -307,14 +286,9 @@ class _DashboardPageState extends State<DashboardPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 12),
-
           grafikJumlahAnak(),
-
           const SizedBox(height: 24),
-
-          // Profil Posyandu
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
@@ -342,17 +316,12 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 const SizedBox(height: 12),
                 profilBaris('Nama', 'Posyandu Melati 2'),
-                profilBaris(
-                  'Desa',
-                  'Simpang Sungai Duren',
-                ),
+                profilBaris('Desa', 'Simpang Sungai Duren'),
                 profilBaris('Layanan', 'Ibu dan Anak'),
               ],
             ),
           ),
-
           const SizedBox(height: 20),
-
           Center(
             child: Text(
               'PosyanduCare Melati 2',
@@ -363,19 +332,16 @@ class _DashboardPageState extends State<DashboardPage> {
               ),
             ),
           ),
-
           const SizedBox(height: 10),
         ],
       ),
     );
   }
 
-  // Grafik jumlah anak berdasarkan jenis kelamin
   Widget grafikJumlahAnak() {
     return Consumer<AnakProvider>(
       builder: (context, provider, child) {
         final daftarAnak = provider.daftarAnak;
-
         final totalAnak = daftarAnak.length;
 
         final jumlahLakiLaki = daftarAnak.where((anak) {
@@ -421,9 +387,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     color: Color(0xFF704456),
                   ),
                 ),
-
                 const SizedBox(height: 6),
-
                 const Text(
                   'Data berdasarkan jenis kelamin',
                   style: TextStyle(
@@ -431,9 +395,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     color: Colors.grey,
                   ),
                 ),
-
                 const SizedBox(height: 12),
-
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
@@ -469,9 +431,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 if (totalAnak == 0)
                   const Center(
                     child: Padding(
@@ -479,9 +439,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       child: Text(
                         'Belum ada data anak yang terdaftar.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(color: Colors.grey),
                       ),
                     ),
                   )
@@ -521,9 +479,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -549,11 +505,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget indikatorGrafik(
-    Color warna,
-    String judul,
-    int jumlah,
-  ) {
+  Widget indikatorGrafik(Color warna, String judul, int jumlah) {
     return Row(
       children: [
         Container(
@@ -608,11 +560,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 color: warna.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(
-                icon,
-                color: warna,
-                size: 30,
-              ),
+              child: Icon(icon, color: warna, size: 30),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -724,13 +672,292 @@ class _DashboardPageState extends State<DashboardPage> {
     return const DaftarKegiatanPage();
   }
 
+  // DAFTAR ARTIKEL IBU DAN ANAK
   Widget halamanArtikel() {
-    return halamanDalamPengembangan(
-      icon: Icons.menu_book_rounded,
-      judul: 'Artikel Ibu dan Anak',
-      deskripsi:
-          'Halaman ini disiapkan untuk menampilkan '
-          'informasi kesehatan ibu dan anak.',
+    final List<Map<String, dynamic>> daftarArtikel = [
+      {
+        'judul': 'Pentingnya Imunisasi untuk Anak',
+        'kategori': 'Kesehatan Anak',
+        'deskripsi':
+            'Mengenal manfaat imunisasi untuk membantu melindungi anak dari berbagai penyakit.',
+        'isi':
+            'Imunisasi merupakan salah satu upaya penting untuk melindungi anak dari penyakit yang dapat dicegah dengan vaksin. Orang tua perlu memperhatikan jadwal imunisasi sesuai anjuran tenaga kesehatan. Kader Posyandu dapat membantu mengingatkan jadwal imunisasi anak.',
+        'icon': Icons.vaccines_rounded,
+      },
+      {
+        'judul': 'Memantau Pertumbuhan Balita',
+        'kategori': 'Tumbuh Kembang',
+        'deskripsi':
+            'Pentingnya melakukan penimbangan dan pengukuran tinggi badan secara rutin.',
+        'isi':
+            'Pemantauan pertumbuhan balita dilakukan secara rutin melalui penimbangan berat badan dan pengukuran tinggi badan. Hasil pengukuran dicatat untuk melihat perkembangan anak dari waktu ke waktu. Jika terdapat hasil yang perlu diperhatikan, orang tua dapat berkonsultasi dengan tenaga kesehatan.',
+        'icon': Icons.monitor_weight_rounded,
+      },
+      {
+        'judul': 'Makanan Bergizi untuk Anak',
+        'kategori': 'Gizi Anak',
+        'deskripsi':
+            'Mengenal makanan bergizi untuk mendukung pertumbuhan dan perkembangan anak.',
+        'isi':
+            'Anak membutuhkan makanan yang beragam dan bergizi untuk mendukung pertumbuhannya. Berikan makanan yang mengandung sumber karbohidrat, protein, sayuran, dan buah. Sesuaikan tekstur serta jenis makanan dengan usia dan kemampuan anak.',
+        'icon': Icons.restaurant_rounded,
+      },
+      {
+        'judul': 'Menjaga Kesehatan Ibu Hamil',
+        'kategori': 'Kesehatan Ibu',
+        'deskripsi':
+            'Pentingnya pemeriksaan kehamilan dan menjaga kesehatan selama masa kehamilan.',
+        'isi':
+            'Ibu hamil dianjurkan melakukan pemeriksaan kehamilan secara rutin sesuai jadwal tenaga kesehatan. Pemeriksaan membantu memantau kondisi ibu dan perkembangan janin. Ibu juga perlu menjaga pola makan, istirahat yang cukup, dan mengikuti anjuran tenaga kesehatan.',
+        'icon': Icons.pregnant_woman_rounded,
+      },
+      {
+        'judul': 'Pentingnya Kebersihan Lingkungan',
+        'kategori': 'Pola Hidup Sehat',
+        'deskripsi':
+            'Menjaga kebersihan rumah dan lingkungan untuk mendukung kesehatan keluarga.',
+        'isi':
+            'Lingkungan yang bersih membantu keluarga terhindar dari berbagai sumber penyakit. Biasakan membuang sampah pada tempatnya, membersihkan tempat penampungan air, menjaga kebersihan makanan, dan membiasakan mencuci tangan dengan sabun.',
+        'icon': Icons.clean_hands_rounded,
+      },
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFFE9A5C1),
+                Color(0xFFD979A2),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: const Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Artikel Ibu dan Anak',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Informasi dan edukasi kesehatan untuk keluarga.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 10),
+              Icon(
+                Icons.menu_book_rounded,
+                color: Colors.white,
+                size: 55,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          'Artikel Terbaru',
+          style: TextStyle(
+            color: warnaTeks,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...daftarArtikel.map((artikel) {
+          return Card(
+            color: Colors.white,
+            elevation: 1,
+            margin: const EdgeInsets.only(bottom: 13),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 65,
+                    height: 65,
+                    decoration: BoxDecoration(
+                      color: pinkMuda,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      artikel['icon'] as IconData,
+                      color: pinkUtama,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          artikel['kategori'] as String,
+                          style: TextStyle(
+                            color: pinkUtama,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          artikel['judul'] as String,
+                          style: TextStyle(
+                            color: warnaTeks,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          artikel['deskripsi'] as String,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 11,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              tampilkanDetailArtikel(artikel);
+                            },
+                            child: Text(
+                              'Baca Selengkapnya',
+                              style: TextStyle(
+                                color: pinkUtama,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  // DETAIL ARTIKEL
+  void tampilkanDetailArtikel(Map<String, dynamic> artikel) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(22),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 45,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Center(
+                  child: CircleAvatar(
+                    radius: 35,
+                    backgroundColor: pinkMuda,
+                    child: Icon(
+                      artikel['icon'] as IconData,
+                      color: pinkUtama,
+                      size: 38,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  artikel['kategori'] as String,
+                  style: TextStyle(
+                    color: pinkUtama,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  artikel['judul'] as String,
+                  style: TextStyle(
+                    color: warnaTeks,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  artikel['isi'] as String,
+                  style: TextStyle(
+                    color: warnaTeks,
+                    fontSize: 14,
+                    height: 1.8,
+                  ),
+                  textAlign: TextAlign.justify,
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: pinkUtama,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 13,
+                      ),
+                    ),
+                    child: const Text('Tutup Artikel'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -745,11 +972,7 @@ class _DashboardPageState extends State<DashboardPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 75,
-              color: pinkUtama,
-            ),
+            Icon(icon, size: 75, color: pinkUtama),
             const SizedBox(height: 18),
             Text(
               judul,
