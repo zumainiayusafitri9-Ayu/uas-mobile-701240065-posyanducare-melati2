@@ -22,7 +22,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -54,6 +54,7 @@ class DatabaseHelper {
     ''');
 
     await _buatTabelKegiatan(db);
+    await _buatTabelKader(db);
   }
 
   Future<void> _onUpgrade(
@@ -71,6 +72,10 @@ class DatabaseHelper {
     if (oldVersion < 3) {
       await _buatTabelKegiatan(db);
     }
+
+    if (oldVersion < 4) {
+      await _buatTabelKader(db);
+    }
   }
 
   Future<void> _buatTabelKegiatan(Database db) async {
@@ -85,5 +90,20 @@ class DatabaseHelper {
         status TEXT NOT NULL DEFAULT 'Terjadwal'
       )
     ''');
+  }
+
+  Future<void> _buatTabelKader(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS kader (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama_kader TEXT NOT NULL UNIQUE
+      )
+    ''');
+
+    await db.insert(
+      'kader',
+      {'nama_kader': 'Umi Kalsum Nasution'},
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
   }
 }
