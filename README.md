@@ -1,6 +1,6 @@
 # PosyanduCare Melati 2
 
-Aplikasi mobile berbasis Flutter yang dibuat untuk membantu kader Posyandu dalam mengelola data anak, mencatat hasil pemeriksaan, memantau pertumbuhan anak, dan mengelola kegiatan Posyandu.
+Aplikasi mobile berbasis Flutter yang dibuat untuk membantu kader Posyandu dalam mengelola data anak, mencatat hasil pemeriksaan, memantau pertumbuhan anak, mengelola kegiatan Posyandu, serta menyediakan informasi kesehatan ibu dan anak.
 
 ## Identitas Pengembang
 
@@ -14,6 +14,8 @@ Aplikasi mobile berbasis Flutter yang dibuat untuk membantu kader Posyandu dalam
 
 PosyanduCare Melati 2 merupakan aplikasi yang dirancang untuk membantu kegiatan administrasi Posyandu, khususnya dalam pengelolaan data anak dan pencatatan hasil pemeriksaan. Aplikasi ini menggunakan database lokal SQLite sehingga data yang dimasukkan dapat tersimpan di perangkat.
 
+Aplikasi ini juga dilengkapi dengan fitur grafik pertumbuhan, pengelolaan kegiatan Posyandu, manajemen data kader, serta artikel edukasi mengenai kesehatan ibu dan anak.
+
 ## Fitur Aplikasi
 
 1. **Login Kader** – halaman login khusus kader Posyandu.
@@ -22,7 +24,9 @@ PosyanduCare Melati 2 merupakan aplikasi yang dirancang untuk membantu kegiatan 
 4. **Pemeriksaan Anak** – mencatat dan mengelola hasil pemeriksaan anak.
 5. **Grafik Pertumbuhan** – menampilkan grafik pertumbuhan anak berdasarkan data pemeriksaan.
 6. **Kegiatan Posyandu** – menambah, melihat, mengubah, dan menghapus informasi kegiatan Posyandu.
-7. **Logout** – keluar dari akun kader.
+7. **Artikel Ibu dan Anak** – menyediakan informasi dan edukasi seputar kesehatan ibu dan anak.
+8. **Manajemen Data Kader** – menampilkan, menambah, mengubah, dan menghapus data kader.
+9. **Logout** – keluar dari akun kader.
 
 ## Teknologi yang Digunakan
 
@@ -38,6 +42,7 @@ PosyanduCare Melati 2 merupakan aplikasi yang dirancang untuk membantu kegiatan 
 ```text
 lib/
 ├── data/
+├── database/
 ├── models/
 ├── providers/
 ├── screens/
@@ -117,7 +122,9 @@ flutter run
 
 ## Download APK
 
-Link APK akan ditambahkan setelah proses build release selesai dan APK diunggah ke GitHub Releases.
+Aplikasi Android versi 1.0.0 dapat diunduh melalui GitHub Releases:
+
+[Download PosyanduCare Melati 2 v1.0.0](https://github.com/zumainiayusafitri9-Ayu/uas-mobile-701240065-posyanducare-melati2/releases/tag/v1.0.0)
 
 ## Video Demo
 
