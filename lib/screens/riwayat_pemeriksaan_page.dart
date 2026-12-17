@@ -22,6 +22,10 @@ class RiwayatPemeriksaanPage extends StatefulWidget {
 
 class _RiwayatPemeriksaanPageState
     extends State<RiwayatPemeriksaanPage> {
+  final Color pinkUtama = const Color(0xFFD979A2);
+  final Color pinkMuda = const Color(0xFFFFF1F6);
+  final Color warnaTeks = const Color(0xFF704456);
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +47,12 @@ class _RiwayatPemeriksaanPageState
         '${date.year}';
   }
 
+  Future<void> muatUlang() async {
+    await context
+        .read<PemeriksaanProvider>()
+        .ambilPemeriksaan(widget.anak.id!);
+  }
+
   Future<void> tambahData() async {
     await Navigator.push(
       context,
@@ -54,10 +64,7 @@ class _RiwayatPemeriksaanPageState
     );
 
     if (!mounted) return;
-
-    await context
-        .read<PemeriksaanProvider>()
-        .ambilPemeriksaan(widget.anak.id!);
+    await muatUlang();
   }
 
   Future<void> editData(Pemeriksaan pemeriksaan) async {
@@ -72,10 +79,7 @@ class _RiwayatPemeriksaanPageState
     );
 
     if (!mounted) return;
-
-    await context
-        .read<PemeriksaanProvider>()
-        .ambilPemeriksaan(widget.anak.id!);
+    await muatUlang();
   }
 
   Future<void> hapusData(Pemeriksaan pemeriksaan) async {
@@ -126,146 +130,321 @@ class _RiwayatPemeriksaanPageState
     }
   }
 
+  Widget kartuUkuran({
+    required IconData ikon,
+    required String judul,
+    required String nilai,
+    required String satuan,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: pinkMuda,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Icon(ikon, color: pinkUtama, size: 23),
+            const SizedBox(height: 7),
+            Text(
+              judul,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: warnaTeks,
+                fontSize: 11,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              nilai,
+              style: TextStyle(
+                color: warnaTeks,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              satuan,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget kartuPemeriksaan(Pemeriksaan pemeriksaan) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: pinkUtama.withValues(alpha: 0.18)),
+        boxShadow: [
+          BoxShadow(
+            color: pinkUtama.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: pinkMuda,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.calendar_month,
+                  color: pinkUtama,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tanggal Pemeriksaan',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: warnaTeks.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      formatTanggal(
+                        pemeriksaan.tanggalPemeriksaan,
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: warnaTeks,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                icon: Icon(Icons.more_vert, color: pinkUtama),
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    editData(pemeriksaan);
+                  } else if (value == 'hapus') {
+                    hapusData(pemeriksaan);
+                  }
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit, size: 19),
+                        SizedBox(width: 8),
+                        Text('Edit Data'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'hapus',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete,
+                          color: Colors.red,
+                          size: 19,
+                        ),
+                        SizedBox(width: 8),
+                        Text('Hapus Data'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Row(
+            children: [
+              kartuUkuran(
+                ikon: Icons.monitor_weight_outlined,
+                judul: 'Berat Badan',
+                nilai: pemeriksaan.beratBadan.toString(),
+                satuan: 'kg',
+              ),
+              const SizedBox(width: 8),
+              kartuUkuran(
+                ikon: Icons.height,
+                judul: 'Tinggi Badan',
+                nilai: pemeriksaan.tinggiBadan.toString(),
+                satuan: 'cm',
+              ),
+              const SizedBox(width: 8),
+              kartuUkuran(
+                ikon: Icons.circle_outlined,
+                judul: 'Lingkar Kepala',
+                nilai: pemeriksaan.lingkarKepala.toString(),
+                satuan: 'cm',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFFF8FA),
       appBar: AppBar(
-        title: const Text('Riwayat Pemeriksaan'),
-        backgroundColor: Colors.pink.shade300,
+        title: const Text(
+          'Riwayat Pemeriksaan',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: pinkUtama,
         foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: Column(
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            color: Colors.pink.shade50,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+            decoration: BoxDecoration(
+              color: pinkUtama,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(24),
+                bottomRight: Radius.circular(24),
+              ),
+            ),
+            child: Row(
               children: [
-                const Text(
-                  'Nama Anak',
-                  style: TextStyle(color: Colors.black54),
+                Container(
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const Icon(
+                    Icons.child_care,
+                    color: Colors.white,
+                    size: 34,
+                  ),
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  widget.anak.namaAnak,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Data Pertumbuhan Anak',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        widget.anak.namaAnak,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      const Text(
+                        'Pantau perkembangan secara berkala',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-
           Expanded(
             child: Consumer<PemeriksaanProvider>(
               builder: (context, provider, child) {
                 if (provider.isLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
-
-                if (provider.daftarPemeriksaan.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      'Belum ada riwayat pemeriksaan.',
-                      style: TextStyle(fontSize: 16),
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: pinkUtama,
                     ),
                   );
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: provider.daftarPemeriksaan.length,
-                  itemBuilder: (context, index) {
-                    final pemeriksaan =
-                        provider.daftarPemeriksaan[index];
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.pink.shade300,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    formatTanggal(
-                                      pemeriksaan.tanggalPemeriksaan,
-                                    ),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                                PopupMenuButton<String>(
-                                  onSelected: (value) {
-                                    if (value == 'edit') {
-                                      editData(pemeriksaan);
-                                    } else if (value == 'hapus') {
-                                      hapusData(pemeriksaan);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem(
-                                      value: 'edit',
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.edit),
-                                          SizedBox(width: 8),
-                                          Text('Edit Data'),
-                                        ],
-                                      ),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'hapus',
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.delete,
-                                            color: Colors.red,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text('Hapus Data'),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                if (provider.daftarPemeriksaan.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(25),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.folder_open_outlined,
+                            size: 65,
+                            color: pinkUtama.withValues(alpha: 0.6),
+                          ),
+                          const SizedBox(height: 15),
+                          Text(
+                            'Belum Ada Riwayat Pemeriksaan',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: warnaTeks,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
-                            const Divider(height: 24),
-                            Text(
-                              'Berat Badan: '
-                              '${pemeriksaan.beratBadan} kg',
+                          ),
+                          const SizedBox(height: 7),
+                          const Text(
+                            'Tambahkan pemeriksaan untuk mencatat '
+                            'perkembangan anak.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Tinggi Badan: '
-                              '${pemeriksaan.tinggiBadan} cm',
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Lingkar Kepala: '
-                              '${pemeriksaan.lingkarKepala} cm',
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                  );
+                }
+
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 90),
+                  children: [
+                    Text(
+                      'Daftar Pemeriksaan',
+                      style: TextStyle(
+                        color: warnaTeks,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...provider.daftarPemeriksaan.map(
+                      (pemeriksaan) =>
+                          kartuPemeriksaan(pemeriksaan),
+                    ),
+                  ],
                 );
               },
             ),
@@ -274,7 +453,7 @@ class _RiwayatPemeriksaanPageState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: tambahData,
-        backgroundColor: Colors.pink.shade300,
+        backgroundColor: pinkUtama,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Tambah Pemeriksaan'),
