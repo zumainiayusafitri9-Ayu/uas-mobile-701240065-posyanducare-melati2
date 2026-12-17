@@ -677,6 +677,7 @@ class _DashboardPageState extends State<DashboardPage> {
     return const DaftarKegiatanPage();
   }
 
+  
   // DAFTAR ARTIKEL IBU DAN ANAK
   Widget halamanArtikel() {
     final List<Map<String, dynamic>> daftarArtikel = [
@@ -730,6 +731,7 @@ class _DashboardPageState extends State<DashboardPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // HEADER ARTIKEL
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -738,37 +740,74 @@ class _DashboardPageState extends State<DashboardPage> {
                 Color(0xFFE9A5C1),
                 Color(0xFFD979A2),
               ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: pinkUtama.withValues(alpha: 0.18),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
+                      'Pusat Informasi',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    const Text(
                       'Artikel Ibu dan Anak',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 19,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Informasi dan edukasi kesehatan untuk keluarga.',
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Informasi dan edukasi kesehatan untuk mendukung keluarga sehat.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: 12,
                         height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${daftarArtikel.length} Artikel Tersedia',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: 10),
-              Icon(
+              const SizedBox(width: 10),
+              const Icon(
                 Icons.menu_book_rounded,
                 color: Colors.white,
                 size: 55,
@@ -776,94 +815,152 @@ class _DashboardPageState extends State<DashboardPage> {
             ],
           ),
         ),
-        const SizedBox(height: 22),
-        Text(
-          'Artikel Terbaru',
+
+        const SizedBox(height: 24),
+
+        // JUDUL DAFTAR
+        Row(
+          children: [
+            Container(
+              width: 5,
+              height: 23,
+              decoration: BoxDecoration(
+                color: pinkUtama,
+                borderRadius: BorderRadius.circular(5),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                'Artikel untuk Keluarga',
+                style: TextStyle(
+                  color: warnaTeks,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 5),
+
+        const Text(
+          'Pilih artikel untuk membaca informasi selengkapnya.',
           style: TextStyle(
-            color: warnaTeks,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+            color: Colors.grey,
+            fontSize: 12,
           ),
         ),
-        const SizedBox(height: 12),
+
+        const SizedBox(height: 15),
+
+        // KARTU ARTIKEL
         ...daftarArtikel.map((artikel) {
-          return Card(
-            color: Colors.white,
-            elevation: 1,
-            margin: const EdgeInsets.only(bottom: 13),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+          return Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(
+                color: pinkMuda,
+                width: 0.8,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.035),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 65,
-                    height: 65,
-                    decoration: BoxDecoration(
-                      color: pinkMuda,
-                      borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(17),
+              onTap: () => tampilkanDetailArtikel(artikel),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 65,
+                      height: 65,
+                      decoration: BoxDecoration(
+                        color: pinkMuda,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Icon(
+                        artikel['icon'] as IconData,
+                        color: pinkUtama,
+                        size: 32,
+                      ),
                     ),
-                    child: Icon(
-                      artikel['icon'] as IconData,
-                      color: pinkUtama,
-                      size: 32,
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          artikel['kategori'] as String,
-                          style: TextStyle(
-                            color: pinkUtama,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          artikel['judul'] as String,
-                          style: TextStyle(
-                            color: warnaTeks,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          artikel['deskripsi'] as String,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 11,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {
-                              tampilkanDetailArtikel(artikel);
-                            },
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: pinkMuda,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             child: Text(
-                              'Baca Selengkapnya',
+                              artikel['kategori'] as String,
                               style: TextStyle(
                                 color: pinkUtama,
-                                fontSize: 12,
+                                fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          Text(
+                            artikel['judul'] as String,
+                            style: TextStyle(
+                              color: warnaTeks,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            artikel['deskripsi'] as String,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                'Baca Selengkapnya',
+                                style: TextStyle(
+                                  color: pinkUtama,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 15,
+                                color: pinkUtama,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -877,94 +974,137 @@ class _DashboardPageState extends State<DashboardPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(22),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 45,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Center(
-                  child: CircleAvatar(
-                    radius: 35,
-                    backgroundColor: pinkMuda,
-                    child: Icon(
-                      artikel['icon'] as IconData,
-                      color: pinkUtama,
-                      size: 38,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  artikel['kategori'] as String,
-                  style: TextStyle(
-                    color: pinkUtama,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  artikel['judul'] as String,
-                  style: TextStyle(
-                    color: warnaTeks,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  artikel['isi'] as String,
-                  style: TextStyle(
-                    color: warnaTeks,
-                    fontSize: 14,
-                    height: 1.8,
-                  ),
-                  textAlign: TextAlign.justify,
-                ),
-                const SizedBox(height: 22),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: pinkUtama,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 13,
+      backgroundColor: Colors.transparent,
+      builder: (detailContext) {
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(detailContext).size.height * 0.85,
+          ),
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFF5F8),
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(25),
+            ),
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 45,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Tutup Artikel'),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 24),
+
+                  Center(
+                    child: Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: pinkMuda,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Icon(
+                        artikel['icon'] as IconData,
+                        color: pinkUtama,
+                        size: 42,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: pinkMuda,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        artikel['kategori'] as String,
+                        style: TextStyle(
+                          color: pinkUtama,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 13),
+
+                  Text(
+                    artikel['judul'] as String,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: warnaTeks,
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(17),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      artikel['isi'] as String,
+                      textAlign: TextAlign.justify,
+                      style: TextStyle(
+                        color: warnaTeks,
+                        fontSize: 14,
+                        height: 1.8,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(detailContext);
+                      },
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('Tutup Artikel'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: pinkUtama,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
     );
   }
+
 
   Widget halamanDalamPengembangan({
     required IconData icon,
