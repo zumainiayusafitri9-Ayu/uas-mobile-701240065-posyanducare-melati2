@@ -62,7 +62,12 @@ class _FormAnakPageState extends State<FormAnakPage> {
       initialDate: _tanggalLahir ?? DateTime.now(),
       firstDate: DateTime(2015),
       lastDate: DateTime.now(),
+      helpText: 'Pilih Tanggal Lahir Anak',
+      cancelText: 'Batal',
+      confirmText: 'Pilih',
     );
+
+    if (!mounted) return;
 
     if (tanggal != null) {
       setState(() {
@@ -72,12 +77,23 @@ class _FormAnakPageState extends State<FormAnakPage> {
   }
 
   Future<void> simpanData() async {
+    if (_isSaving) return;
+
     if (!_formKey.currentState!.validate()) return;
 
-    if (_tanggalLahir == null || _jenisKelamin == null) {
+    if (_tanggalLahir == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Lengkapi tanggal lahir dan jenis kelamin.'),
+          content: Text('Tanggal lahir wajib dipilih.'),
+        ),
+      );
+      return;
+    }
+
+    if (_jenisKelamin == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Jenis kelamin wajib dipilih.'),
         ),
       );
       return;
@@ -123,7 +139,9 @@ class _FormAnakPageState extends State<FormAnakPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan data: $e')),
+        SnackBar(
+          content: Text('Gagal menyimpan data: $e'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -132,15 +150,33 @@ class _FormAnakPageState extends State<FormAnakPage> {
     }
   }
 
+  String? validasiNama(String? value, String label) {
+    if (value == null || value.trim().isEmpty) {
+      return '$label wajib diisi';
+    }
+
+    if (RegExp(r'^[0-9]+$').hasMatch(value.trim())) {
+      return '$label tidak boleh hanya berisi angka';
+    }
+
+    if (value.trim().length < 2) {
+      return '$label minimal 2 karakter';
+    }
+
+    return null;
+  }
+
   Widget buatInput({
     required String label,
     required TextEditingController controller,
     required IconData icon,
+    bool hanyaNama = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
+        textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, color: Colors.pink),
@@ -151,9 +187,14 @@ class _FormAnakPageState extends State<FormAnakPage> {
           fillColor: Colors.white,
         ),
         validator: (value) {
+          if (hanyaNama) {
+            return validasiNama(value, label);
+          }
+
           if (value == null || value.trim().isEmpty) {
             return '$label wajib diisi';
           }
+
           return null;
         },
       ),
@@ -191,6 +232,7 @@ class _FormAnakPageState extends State<FormAnakPage> {
               label: 'Nama Lengkap Anak',
               controller: _namaController,
               icon: Icons.child_care,
+              hanyaNama: true,
             ),
 
             InkWell(
@@ -267,12 +309,14 @@ class _FormAnakPageState extends State<FormAnakPage> {
               label: 'Nama Ayah',
               controller: _ayahController,
               icon: Icons.person_outline,
+              hanyaNama: true,
             ),
 
             buatInput(
               label: 'Nama Ibu',
               controller: _ibuController,
               icon: Icons.person_outline,
+              hanyaNama: true,
             ),
 
             buatInput(
