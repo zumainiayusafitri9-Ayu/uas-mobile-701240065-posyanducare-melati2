@@ -8,17 +8,34 @@ class KaderProvider extends ChangeNotifier {
 
   List<Kader> get daftarKader => _daftarKader;
 
+  bool _sedangMemuat = false;
+  bool get sedangMemuat => _sedangMemuat;
+
+  String? _pesanError;
+  String? get pesanError => _pesanError;
+
   Future<void> ambilDataKader() async {
-    final db = await DatabaseHelper.instance.database;
-
-    final hasil = await db.query(
-      'kader',
-      orderBy: 'id ASC',
-    );
-
-    _daftarKader = hasil.map((data) => Kader.fromMap(data)).toList();
-
+    _sedangMemuat = true;
+    _pesanError = null;
     notifyListeners();
+
+    try {
+      final db = await DatabaseHelper.instance.database;
+
+      final hasil = await db.query(
+        'kader',
+        orderBy: 'id ASC',
+      );
+
+      _daftarKader =
+          hasil.map((data) => Kader.fromMap(data)).toList();
+    } catch (e) {
+      _pesanError = 'Gagal mengambil data kader.';
+      debugPrint('Gagal mengambil data kader: $e');
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
+    }
   }
 
   Future<void> tambahKader(String nama) async {

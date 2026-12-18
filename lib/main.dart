@@ -1152,84 +1152,88 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   
-  // HALAMAN AKUN DAN DAFTAR KADER
-  Widget halamanAkun() {
-    return Consumer<KaderProvider>(
-      builder: (context, provider, child) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // HEADER PROFIL POSYANDU
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [pinkUtama, pinkUtama.withValues(alpha: 0.75)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 43,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.groups_rounded,
-                        size: 48,
-                        color: pinkUtama,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Data Kader Posyandu',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      'Posyandu Melati 2',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${provider.daftarKader.length} Kader Terdaftar',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+// DIALOG TAMBAH DAN EDIT KADER
+Widget halamanAkun() {
+  return Consumer<KaderProvider>(
+    builder: (context, provider, child) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // HEADER PROFIL POSYANDU
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    pinkUtama,
+                    pinkUtama.withValues(alpha: 0.75),
                   ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                borderRadius: BorderRadius.circular(22),
               ),
-
-              const SizedBox(height: 25),
-
-              // JUDUL DAFTAR KADER
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 children: [
-                  Text(
+                  CircleAvatar(
+                    radius: 43,
+                    backgroundColor: Colors.white,
+                    child: Icon(
+                      Icons.groups_rounded,
+                      size: 48,
+                      color: pinkUtama,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Data Kader Posyandu',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Posyandu Melati 2',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${provider.daftarKader.length} Kader Terdaftar',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // JUDUL DAN TOMBOL TAMBAH
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
                     'Daftar Nama Kader',
                     style: TextStyle(
                       color: warnaTeks,
@@ -1237,48 +1241,103 @@ class _DashboardPageState extends State<DashboardPage> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  ElevatedButton.icon(
-                    onPressed: () => dialogKader(),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Tambah'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: pinkUtama,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                ),
+                ElevatedButton.icon(
+                  onPressed: provider.sedangMemuat ||
+                          provider.pesanError != null
+                      ? null
+                      : () => dialogKader(),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Tambah'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: pinkUtama,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
 
-              const SizedBox(height: 14),
+            const SizedBox(height: 14),
 
-              // DAFTAR KADER
-              if (provider.daftarKader.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(25),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.person_off_outlined,
-                        size: 45,
-                        color: pinkUtama,
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Belum ada data kader.',
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                    ],
+            // LOADING
+            if (provider.sedangMemuat)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(
+                    color: Colors.pink,
                   ),
                 ),
+              )
 
+            // PESAN ERROR DAN COBA LAGI
+            else if (provider.pesanError != null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 45,
+                      color: pinkUtama,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      provider.pesanError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        provider.ambilDataKader();
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba Lagi'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: pinkUtama,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+
+            // DATA KOSONG
+            else if (provider.daftarKader.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(25),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.person_off_outlined,
+                      size: 45,
+                      color: pinkUtama,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Belum ada data kader.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
+              )
+
+            // DAFTAR KADER
+            else
               ...provider.daftarKader.map((kader) {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -1368,170 +1427,230 @@ class _DashboardPageState extends State<DashboardPage> {
                 );
               }),
 
-              const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              // TOMBOL LOGOUT
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: keluar,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Keluar dari Aplikasi'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: pinkUtama,
-                    side: BorderSide(color: pinkUtama),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+            // TOMBOL LOGOUT
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: keluar,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Keluar dari Aplikasi'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: pinkUtama,
+                  side: BorderSide(color: pinkUtama),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
-
-               const SizedBox(height: 15),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // DIALOG TAMBAH DAN EDIT KADER
-  Future<void> dialogKader({
-    int? id,
-    String? nama,
-  }) async {
-    final controller = TextEditingController(text: nama ?? '');
-    final messenger = ScaffoldMessenger.of(context);
-    final provider = context.read<KaderProvider>();
-
-    await showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(id == null ? 'Tambah Kader' : 'Edit Kader'),
-          content: TextField(
-            controller: controller,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Nama Kader',
-              hintText: 'Masukkan nama kader',
-              border: OutlineInputBorder(),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final namaBaru = controller.text.trim();
 
-                if (namaBaru.isEmpty) {
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Nama kader tidak boleh kosong.'),
-                    ),
-                  );
-                  return;
-                }
-
-                try {
-                  if (id == null) {
-                    await provider.tambahKader(namaBaru);
-                  } else {
-                    await provider.editKader(id, namaBaru);
-                  }
-
-                  if (!mounted || !dialogContext.mounted) return;
-
-                  Navigator.pop(dialogContext);
-
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        id == null
-                            ? 'Kader berhasil ditambahkan.'
-                            : 'Nama kader berhasil diperbarui.',
-                      ),
-                    ),
-                  );
-                } catch (e) {
-                  if (!mounted) return;
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Nama kader sudah terdaftar atau terjadi kesalahan.',
-                      ),
-                    ),
-                  );
-                }
-              },
-              child: const Text('Simpan'),
-            ),
+            const SizedBox(height: 15),
           ],
-        );
-      },
-    );
+        ),
+      );
+    },
+  );
+}
+// KONFIRMASI HAPUS KADER
 
-    controller.dispose();
-  }
+// DIALOG TAMBAH DAN EDIT KADER
+Future<void> dialogKader({
+  int? id,
+  String? nama,
+}) async {
+  final controller = TextEditingController(text: nama ?? '');
+  final messenger = ScaffoldMessenger.of(context);
+  final provider = context.read<KaderProvider>();
 
-  // KONFIRMASI HAPUS KADER
-  Future<void> konfirmasiHapusKader(
-    int id,
-    String nama,
-  ) async {
-    final provider = context.read<KaderProvider>();
-    final messenger = ScaffoldMessenger.of(context);
+  bool sedangMenyimpan = false;
 
-    final konfirmasi = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Hapus Kader'),
-          content: Text(
-            'Apakah kamu yakin ingin menghapus data kader $nama?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (_, setDialogState) {
+          return AlertDialog(
+            title: Text(
+              id == null ? 'Tambah Kader' : 'Edit Kader',
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
+            content: TextField(
+              controller: controller,
+              enabled: !sedangMenyimpan,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nama Kader',
+                hintText: 'Masukkan nama kader',
+                border: OutlineInputBorder(),
               ),
-              child: const Text('Hapus'),
             ),
-          ],
-        );
-      },
+            actions: [
+              TextButton(
+                onPressed: sedangMenyimpan
+                    ? null
+                    : () {
+                        Navigator.pop(dialogContext);
+                      },
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: sedangMenyimpan
+                    ? null
+                    : () async {
+                        final namaBaru = controller.text.trim();
+
+                        if (namaBaru.isEmpty) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Nama kader tidak boleh kosong.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        if (namaBaru.length < 2) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Nama kader minimal 2 karakter.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        setDialogState(() {
+                          sedangMenyimpan = true;
+                        });
+
+                        try {
+                          if (id == null) {
+                            await provider.tambahKader(namaBaru);
+                          } else {
+                            await provider.editKader(
+                              id,
+                              namaBaru,
+                            );
+                          }
+
+                          if (!mounted || !dialogContext.mounted) {
+                            return;
+                          }
+
+                          Navigator.pop(dialogContext);
+
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                id == null
+                                    ? 'Kader berhasil ditambahkan.'
+                                    : 'Nama kader berhasil diperbarui.',
+                              ),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!dialogContext.mounted) return;
+
+                          setDialogState(() {
+                            sedangMenyimpan = false;
+                          });
+
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Nama kader sudah terdaftar atau terjadi kesalahan.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: pinkUtama,
+                  foregroundColor: Colors.white,
+                ),
+                child: sedangMenyimpan
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Simpan'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  controller.dispose();
+}
+
+// KONFIRMASI HAPUS KADER
+Future<void> konfirmasiHapusKader(
+  int id,
+  String nama,
+) async {
+  final konfirmasi = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Hapus Kader'),
+        content: Text(
+          'Apakah kamu yakin ingin menghapus kader $nama?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (konfirmasi != true || !mounted) return;
+
+  try {
+    await context.read<KaderProvider>().hapusKader(id);
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Data kader berhasil dihapus.'),
+      ),
     );
+  } catch (e) {
+    if (!mounted) return;
 
-    if (konfirmasi != true) return;
-
-    try {
-      await provider.hapusKader(id);
-
-      if (!mounted) return;
-
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Data kader berhasil dihapus.'),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Data kader gagal dihapus.'),
-        ),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Gagal menghapus kader: $e'),
+      ),
+    );
   }
+}
+
+// PENUTUP CLASS _DashboardPageState
 }
