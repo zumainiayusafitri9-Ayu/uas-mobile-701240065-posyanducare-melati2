@@ -43,8 +43,18 @@ class PosyanduCareApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFFFF5F8),
         useMaterial3: true,
       ),
-      home: Consumer<AuthProvider>(
+            home: Consumer<AuthProvider>(
         builder: (context, auth, child) {
+          if (auth.isLoading) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: Colors.pink,
+                ),
+              ),
+            );
+          }
+
           return auth.isLogin
               ? const DashboardPage()
               : const LoginPage();
@@ -53,7 +63,6 @@ class PosyanduCareApp extends StatelessWidget {
     );
   }
 }
-
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 

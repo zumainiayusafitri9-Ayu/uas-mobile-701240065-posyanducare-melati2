@@ -4,17 +4,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider extends ChangeNotifier {
   bool _isLogin = false;
+  bool _isLoading = true;
 
   bool get isLogin => _isLogin;
+  bool get isLoading => _isLoading;
 
-  // Setiap aplikasi dibuka, status login diatur ulang
+  // Memeriksa status login ketika aplikasi dibuka
   Future<void> cekStatusLogin() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setBool('isLogin', false);
-
-    _isLogin = false;
+    _isLoading = true;
     notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      _isLogin = prefs.getBool('isLogin') ?? false;
+    } catch (e) {
+      _isLogin = false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   // Menyimpan status ketika login berhasil
