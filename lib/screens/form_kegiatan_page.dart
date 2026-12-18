@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,7 +14,8 @@ class FormKegiatanPage extends StatefulWidget {
   });
 
   @override
-  State<FormKegiatanPage> createState() => _FormKegiatanPageState();
+  State<FormKegiatanPage> createState() =>
+      _FormKegiatanPageState();
 }
 
 class _FormKegiatanPageState extends State<FormKegiatanPage> {
@@ -26,6 +28,7 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
   final keteranganController = TextEditingController();
 
   String status = 'Terjadwal';
+  bool _isSaving = false;
 
   final Color pinkUtama = const Color(0xFFD979A2);
   final Color warnaTeks = const Color(0xFF704456);
@@ -56,10 +59,23 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
     super.dispose();
   }
 
+  // Memilih tanggal kegiatan
   Future<void> pilihTanggal() async {
+    DateTime tanggalAwal = DateTime.now();
+
+    if (tanggalController.text.isNotEmpty) {
+      final tanggalTersimpan = DateTime.tryParse(
+        tanggalController.text,
+      );
+
+      if (tanggalTersimpan != null) {
+        tanggalAwal = tanggalTersimpan;
+      }
+    }
+
     final tanggal = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: tanggalAwal,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
@@ -72,6 +88,7 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
     }
   }
 
+  // Memilih waktu kegiatan
   Future<void> pilihWaktu() async {
     final waktu = await showTimePicker(
       context: context,
@@ -85,45 +102,72 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
     }
   }
 
+  // Menyimpan atau memperbarui kegiatan
   Future<void> simpanKegiatan() async {
+    if (_isSaving) return;
+
     if (!_formKey.currentState!.validate()) return;
 
-    final kegiatan = KegiatanPosyandu(
-      id: widget.kegiatan?.id,
-      judul: judulController.text.trim(),
-      tanggal: tanggalController.text.trim(),
-      waktu: waktuController.text.trim(),
-      lokasi: lokasiController.text.trim(),
-      keterangan: keteranganController.text.trim(),
-      status: status,
-    );
+    setState(() {
+      _isSaving = true;
+    });
 
-    final provider = context.read<KegiatanProvider>();
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
+    try {
+      final kegiatan = KegiatanPosyandu(
+        id: widget.kegiatan?.id,
+        judul: judulController.text.trim(),
+        tanggal: tanggalController.text.trim(),
+        waktu: waktuController.text.trim(),
+        lokasi: lokasiController.text.trim(),
+        keterangan: keteranganController.text.trim(),
+        status: status,
+      );
 
-    if (widget.kegiatan == null) {
-      await provider.tambahKegiatan(kegiatan);
-    } else {
-      await provider.editKegiatan(kegiatan);
-    }
+      final provider = context.read<KegiatanProvider>();
 
-    if (!mounted) return;
+      if (widget.kegiatan == null) {
+        await provider.tambahKegiatan(kegiatan);
+      } else {
+        await provider.editKegiatan(kegiatan);
+      }
 
-    scaffoldMessenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          widget.kegiatan == null
-              ? 'Kegiatan berhasil ditambahkan'
-              : 'Kegiatan berhasil diperbarui',
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.kegiatan == null
+                ? 'Kegiatan berhasil ditambahkan'
+                : 'Kegiatan berhasil diperbarui',
+          ),
+          backgroundColor: pinkUtama,
         ),
-        backgroundColor: pinkUtama,
-      ),
-    );
+      );
 
-    navigator.pop();
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Kegiatan gagal disimpan. Silakan coba lagi.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      debugPrint('Gagal menyimpan kegiatan: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
 
+  // Widget input form
   Widget inputField({
     required String label,
     required TextEditingController controller,
@@ -155,7 +199,9 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: Color(0xFFE8C5D5)),
+            borderSide: const BorderSide(
+              color: Color(0xFFE8C5D5),
+            ),
           ),
           suffixIcon: readOnly
               ? Icon(
@@ -267,13 +313,15 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
                     child: Text('Selesai'),
                   ),
                 ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      status = value;
-                    });
-                  }
-                },
+                onChanged: _isSaving
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() {
+                            status = value;
+                          });
+                        }
+                      },
               ),
 
               const SizedBox(height: 25),
@@ -282,14 +330,30 @@ class _FormKegiatanPageState extends State<FormKegiatanPage> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton.icon(
-                  onPressed: simpanKegiatan,
-                  icon: const Icon(Icons.save),
+                  onPressed: _isSaving ? null : simpanKegiatan,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 19,
+                          height: 19,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save),
                   label: Text(
-                    sedangEdit ? 'Simpan Perubahan' : 'Simpan Kegiatan',
+                    _isSaving
+                        ? 'Menyimpan...'
+                        : sedangEdit
+                            ? 'Simpan Perubahan'
+                            : 'Simpan Kegiatan',
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: pinkUtama,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: pinkUtama.withValues(
+                      alpha: 0.6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),

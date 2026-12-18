@@ -1,15 +1,24 @@
+
 import 'package:flutter/material.dart';
 
 import '../database/database_helper.dart';
 import '../models/kegiatan_posyandu.dart';
 
 class KegiatanProvider extends ChangeNotifier {
-  List<KegiatanPosyandu> daftarKegiatan = [];
+  List<KegiatanPosyandu> _daftarKegiatan = [];
 
-  bool sedangMemuat = false;
+  List<KegiatanPosyandu> get daftarKegiatan => _daftarKegiatan;
 
+  bool _sedangMemuat = false;
+  bool get sedangMemuat => _sedangMemuat;
+
+  String? _pesanError;
+  String? get pesanError => _pesanError;
+
+  // Mengambil seluruh data kegiatan
   Future<void> ambilSemuaKegiatan() async {
-    sedangMemuat = true;
+    _sedangMemuat = true;
+    _pesanError = null;
     notifyListeners();
 
     try {
@@ -20,17 +29,19 @@ class KegiatanProvider extends ChangeNotifier {
         orderBy: 'tanggal ASC',
       );
 
-      daftarKegiatan = hasil
+      _daftarKegiatan = hasil
           .map((data) => KegiatanPosyandu.fromMap(data))
           .toList();
     } catch (e) {
+      _pesanError = 'Gagal mengambil data kegiatan.';
       debugPrint('Gagal mengambil kegiatan: $e');
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
     }
-
-    sedangMemuat = false;
-    notifyListeners();
   }
 
+  // Menambahkan kegiatan
   Future<void> tambahKegiatan(KegiatanPosyandu kegiatan) async {
     final db = await DatabaseHelper.instance.database;
 
@@ -42,6 +53,7 @@ class KegiatanProvider extends ChangeNotifier {
     await ambilSemuaKegiatan();
   }
 
+  // Mengedit kegiatan
   Future<void> editKegiatan(KegiatanPosyandu kegiatan) async {
     final db = await DatabaseHelper.instance.database;
 
@@ -55,6 +67,7 @@ class KegiatanProvider extends ChangeNotifier {
     await ambilSemuaKegiatan();
   }
 
+  // Menghapus kegiatan
   Future<void> hapusKegiatan(int id) async {
     final db = await DatabaseHelper.instance.database;
 

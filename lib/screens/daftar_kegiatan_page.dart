@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +41,7 @@ class _DaftarKegiatanPageState
     );
   }
 
+  // Konfirmasi sebelum menghapus kegiatan
   Future<void> konfirmasiHapus(
     KegiatanPosyandu kegiatan,
   ) async {
@@ -73,24 +75,38 @@ class _DaftarKegiatanPageState
       },
     );
 
-    // Pastikan halaman masih aktif setelah dialog ditutup.
     if (!mounted) return;
 
     if (yakin == true && kegiatan.id != null) {
-      await context
-          .read<KegiatanProvider>()
-          .hapusKegiatan(kegiatan.id!);
+      try {
+        await context
+            .read<KegiatanProvider>()
+            .hapusKegiatan(kegiatan.id!);
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kegiatan berhasil dihapus'),
-        ),
-      );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Kegiatan berhasil dihapus'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } catch (e) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Kegiatan gagal dihapus. Silakan coba lagi.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
+  // Kartu informasi kegiatan
   Widget kartuKegiatan(KegiatanPosyandu kegiatan) {
     final bool selesai = kegiatan.status == 'Selesai';
 
@@ -175,11 +191,13 @@ class _DaftarKegiatanPageState
             kegiatan.tanggal,
           ),
           const SizedBox(height: 9),
+
           infoKegiatan(
             Icons.access_time,
             kegiatan.waktu,
           ),
           const SizedBox(height: 9),
+
           infoKegiatan(
             Icons.location_on_outlined,
             kegiatan.lokasi,
@@ -196,6 +214,7 @@ class _DaftarKegiatanPageState
             ),
           ),
           const SizedBox(height: 5),
+
           Text(
             kegiatan.keterangan,
             style: const TextStyle(
@@ -219,6 +238,7 @@ class _DaftarKegiatanPageState
                 ),
               ),
               const SizedBox(width: 5),
+
               TextButton.icon(
                 onPressed: () => konfirmasiHapus(kegiatan),
                 icon: const Icon(
@@ -237,6 +257,7 @@ class _DaftarKegiatanPageState
     );
   }
 
+  // Informasi tanggal, waktu, dan lokasi
   Widget infoKegiatan(IconData icon, String isi) {
     return Row(
       children: [
@@ -265,6 +286,7 @@ class _DaftarKegiatanPageState
       backgroundColor: const Color(0xFFFFF5F8),
       body: Consumer<KegiatanProvider>(
         builder: (context, provider, child) {
+          // Tampilan loading
           if (provider.sedangMemuat) {
             return Center(
               child: CircularProgressIndicator(
@@ -273,6 +295,45 @@ class _DaftarKegiatanPageState
             );
           }
 
+          // Tampilan jika terjadi error
+          if (provider.pesanError != null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(25),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 65,
+                      color: Colors.red.shade400,
+                    ),
+                    const SizedBox(height: 15),
+                    Text(
+                      provider.pesanError!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: warnaTeks,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    ElevatedButton.icon(
+                      onPressed: provider.ambilSemuaKegiatan,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba Lagi'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: pinkUtama,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          // Tampilan jika belum ada kegiatan
           if (provider.daftarKegiatan.isEmpty) {
             return Center(
               child: Padding(
@@ -309,6 +370,7 @@ class _DaftarKegiatanPageState
             );
           }
 
+          // Tampilan daftar kegiatan
           return RefreshIndicator(
             color: pinkUtama,
             onRefresh: provider.ambilSemuaKegiatan,
@@ -332,6 +394,7 @@ class _DaftarKegiatanPageState
                   ),
                 ),
                 const SizedBox(height: 18),
+
                 ...provider.daftarKegiatan.map(
                   (kegiatan) => kartuKegiatan(kegiatan),
                 ),
@@ -340,6 +403,7 @@ class _DaftarKegiatanPageState
           );
         },
       ),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => bukaForm(),
         backgroundColor: pinkUtama,
